@@ -1,0 +1,1464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crash Network - LifeSteal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;500;600;700&family=Press+Start+2P&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --background: hsl(0 0% 4%);
+            --foreground: hsl(0 0% 98%);
+            --card: hsl(0 0% 10%);
+            --card-foreground: hsl(0 0% 98%);
+            --primary: hsl(358 84% 60%);
+            --primary-foreground: hsl(0 0% 98%);
+            --secondary: hsl(0 0% 16%);
+            --secondary-foreground: hsl(0 0% 98%);
+            --muted: hsl(0 0% 16%);
+            --muted-foreground: hsl(0 0% 64%);
+            --accent: hsl(358 84% 60%);
+            --border: hsl(0 0% 20%);
+            --font-gaming: 'Orbitron', sans-serif;
+            --font-minecraft: 'Press Start 2P', monospace;
+            --font-sans: 'Inter', sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-minecraft);
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 100%), 
+                        url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16"><rect width="16" height="16" fill="%23141414"/><rect x="0" y="0" width="8" height="8" fill="%231a1a1a"/><rect x="8" y="8" width="8" height="8" fill="%231a1a1a"/></svg>');
+            background-size: auto, 16px 16px;
+            min-height: 100vh;
+            color: var(--foreground);
+            line-height: 1.6;
+        }
+
+        /* Minecraft-themed components */
+        .minecraft-bg {
+            background-image: 
+                radial-gradient(circle at 1px 1px, rgba(230, 57, 70, 0.05) 1px, transparent 0),
+                url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" fill="%23000000" fill-opacity="0.02"/><rect x="0" y="0" width="16" height="16" fill="%23e63946" fill-opacity="0.03"/><rect x="16" y="16" width="16" height="16" fill="%23e63946" fill-opacity="0.03"/></svg>');
+            background-size: 20px 20px, 32px 32px;
+        }
+
+        .minecraft-card {
+            background: linear-gradient(145deg, rgba(26, 26, 26, 0.8), rgba(10, 10, 10, 0.9));
+            border: 2px solid rgba(230, 57, 70, 0.2);
+            box-shadow: 
+                0 4px 8px rgba(0, 0, 0, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1),
+                0 0 20px rgba(230, 57, 70, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .minecraft-card:hover {
+            border-color: rgba(230, 57, 70, 0.4);
+            box-shadow: 
+                0 8px 16px rgba(0, 0, 0, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2),
+                0 0 30px rgba(230, 57, 70, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .minecraft-button {
+            background: linear-gradient(145deg, #e63946, #d32f2f);
+            border: 2px solid #b71c1c;
+            box-shadow: 
+                0 4px 0 #8d1818,
+                0 6px 8px rgba(0, 0, 0, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2);
+            color: var(--primary-foreground);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            padding: 1rem 2rem;
+            border-radius: 0.5rem;
+            font-weight: bold;
+            font-size: 1.125rem;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .minecraft-button:hover {
+            background: linear-gradient(145deg, #ff4757, #e63946);
+            transform: translateY(-1px);
+            box-shadow: 
+                0 5px 0 #8d1818,
+                0 8px 12px rgba(0, 0, 0, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.3);
+        }
+
+        .minecraft-button:active {
+            transform: translateY(2px);
+            box-shadow: 
+                0 2px 0 #8d1818,
+                0 3px 4px rgba(0, 0, 0, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2);
+        }
+
+        .font-gaming {
+            font-family: var(--font-gaming);
+            text-shadow: 2px 2px 0px rgba(0, 0, 0, 0.5);
+        }
+
+        .font-minecraft {
+            font-family: var(--font-minecraft);
+            text-shadow: 2px 2px 0px rgba(0, 0, 0, 0.8);
+        }
+
+        .rule-item {
+            background: linear-gradient(145deg, rgba(26, 26, 26, 0.6), rgba(10, 10, 10, 0.8));
+            border: 1px solid rgba(230, 57, 70, 0.3);
+            border-left: 4px solid hsl(358 84% 60%);
+            padding: 1rem;
+            margin-bottom: 0.75rem;
+            border-radius: 0.25rem;
+            transition: all 0.3s ease;
+        }
+
+        .rule-item:hover {
+            border-color: rgba(230, 57, 70, 0.5);
+            transform: translateX(4px);
+        }
+
+        .soon-badge {
+            background: linear-gradient(45deg, #fbbf24, #f59e0b);
+            color: #000;
+            padding: 0.25rem 0.75rem;
+            border-radius: 1rem;
+            font-size: 0.75rem;
+            font-weight: bold;
+            margin-left: 0.5rem;
+            text-shadow: none;
+            animation: shine 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes shine {
+            from {
+                box-shadow: 0 0 5px rgba(251, 191, 36, 0.5);
+            }
+            to {
+                box-shadow: 0 0 15px rgba(251, 191, 36, 0.8), 0 0 25px rgba(251, 191, 36, 0.3);
+            }
+        }
+
+        /* Optimized floating particles background */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+            will-change: transform;
+        }
+
+        .particle {
+            position: absolute;
+            background: rgba(230, 57, 70, 0.3);
+            border-radius: 50%;
+            animation: float 6s infinite ease-in-out;
+            will-change: transform, opacity;
+            transform: translateZ(0); /* Force GPU acceleration */
+        }
+
+        .particle:nth-child(1) { width: 4px; height: 4px; left: 10%; animation-delay: 0s; }
+        .particle:nth-child(2) { width: 6px; height: 6px; left: 20%; animation-delay: 1s; }
+        .particle:nth-child(3) { width: 3px; height: 3px; left: 30%; animation-delay: 2s; }
+        .particle:nth-child(4) { width: 5px; height: 5px; left: 40%; animation-delay: 0.5s; }
+        .particle:nth-child(5) { width: 4px; height: 4px; left: 50%; animation-delay: 1.5s; }
+        .particle:nth-child(6) { width: 7px; height: 7px; left: 60%; animation-delay: 2.5s; }
+        .particle:nth-child(7) { width: 3px; height: 3px; left: 70%; animation-delay: 3s; }
+        .particle:nth-child(8) { width: 5px; height: 5px; left: 80%; animation-delay: 3.5s; }
+        .particle:nth-child(9) { width: 4px; height: 4px; left: 90%; animation-delay: 4s; }
+        .particle:nth-child(10) { width: 6px; height: 6px; left: 15%; animation-delay: 4.5s; }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* Optimized smooth scroll animations */
+        .fade-in {
+            opacity: 0;
+            transform: translate3d(0, 30px, 0);
+            transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            will-change: transform, opacity;
+        }
+
+        .fade-in.visible {
+            opacity: 1;
+            transform: translate3d(0, 0, 0);
+        }
+
+        .slide-in-left {
+            opacity: 0;
+            transform: translate3d(-50px, 0, 0);
+            transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            will-change: transform, opacity;
+        }
+
+        .slide-in-left.visible {
+            opacity: 1;
+            transform: translate3d(0, 0, 0);
+        }
+
+        .slide-in-right {
+            opacity: 0;
+            transform: translate3d(50px, 0, 0);
+            transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            will-change: transform, opacity;
+        }
+
+        .slide-in-right.visible {
+            opacity: 1;
+            transform: translate3d(0, 0, 0);
+        }
+
+        /* Optimized enhanced hover effects */
+        .minecraft-card {
+            background: linear-gradient(145deg, rgba(26, 26, 26, 0.85), rgba(10, 10, 10, 0.95));
+            border: 2px solid rgba(230, 57, 70, 0.25);
+            box-shadow: 
+                0 4px 12px rgba(0, 0, 0, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.15),
+                0 0 25px rgba(230, 57, 70, 0.15);
+            transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            will-change: transform, box-shadow;
+            backdrop-filter: blur(10px);
+        }
+
+        .minecraft-card:hover {
+            border-color: rgba(230, 57, 70, 0.7);
+            box-shadow: 
+                0 16px 32px rgba(0, 0, 0, 0.6),
+                inset 0 2px 0 rgba(255, 255, 255, 0.4),
+                0 0 50px rgba(230, 57, 70, 0.5);
+            transform: translate3d(0, -10px, 0) scale(1.03);
+        }
+
+        /* Enhanced pulsing text animation */
+        .pulse-text {
+            animation: pulse-text 2.5s ease-in-out infinite;
+            will-change: text-shadow;
+        }
+
+        @keyframes pulse-text {
+            0%, 100% {
+                text-shadow: 
+                    0 0 8px rgba(230, 57, 70, 0.6),
+                    0 0 16px rgba(230, 57, 70, 0.4),
+                    0 0 24px rgba(230, 57, 70, 0.3),
+                    0 0 32px rgba(230, 57, 70, 0.1);
+            }
+            50% {
+                text-shadow: 
+                    0 0 16px rgba(230, 57, 70, 1),
+                    0 0 32px rgba(230, 57, 70, 0.8),
+                    0 0 48px rgba(230, 57, 70, 0.6),
+                    0 0 64px rgba(230, 57, 70, 0.3);
+            }
+        }
+
+        /* Typewriter effect */
+        .typewriter {
+            overflow: hidden;
+            border-right: 0.15em solid hsl(358 84% 60%);
+            white-space: nowrap;
+            animation: typing 3.5s steps(40, end), blink-caret 0.75s step-end infinite;
+        }
+
+        @keyframes typing {
+            from { width: 0; }
+            to { width: 100%; }
+        }
+
+        @keyframes blink-caret {
+            from, to { border-color: transparent; }
+            50% { border-color: hsl(358 84% 60%); }
+        }
+
+        /* Enhanced bouncing arrow */
+        .bounce-arrow {
+            animation: bounce 2.5s infinite ease-in-out;
+            filter: drop-shadow(0 0 10px rgba(230, 57, 70, 0.5));
+            will-change: transform;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {
+                transform: translate3d(0, 0, 0) scale(1);
+            }
+            40% {
+                transform: translate3d(0, -12px, 0) scale(1.1);
+            }
+            60% {
+                transform: translate3d(0, -6px, 0) scale(1.05);
+            }
+        }
+
+        /* Enhanced rotating glow effect */
+        .rotating-glow {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .rotating-glow::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: conic-gradient(
+                transparent 0deg,
+                rgba(230, 57, 70, 0.1) 90deg,
+                rgba(230, 57, 70, 0.4) 180deg,
+                rgba(255, 107, 122, 0.3) 270deg,
+                transparent 360deg
+            );
+            animation: rotate 6s linear infinite;
+            border-radius: inherit;
+            will-change: transform;
+        }
+
+        .rotating-glow::after {
+            content: '';
+            position: absolute;
+            inset: 2px;
+            background: linear-gradient(145deg, rgba(26, 26, 26, 0.85), rgba(10, 10, 10, 0.95));
+            border-radius: inherit;
+            backdrop-filter: blur(8px);
+        }
+
+        .rotating-glow > * {
+            position: relative;
+            z-index: 1;
+        }
+
+        @keyframes rotate {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Shake animation for buttons */
+        .shake:hover {
+            animation: shake 0.5s ease-in-out;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        /* Glitch effect for headers */
+        .glitch {
+            position: relative;
+        }
+
+        .glitch::before,
+        .glitch::after {
+            content: attr(data-text);
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        .glitch::before {
+            animation: glitch-1 0.5s infinite;
+            color: #ff0000;
+            z-index: -1;
+        }
+
+        .glitch::after {
+            animation: glitch-2 0.5s infinite;
+            color: #00ff00;
+            z-index: -2;
+        }
+
+        @keyframes glitch-1 {
+            0%, 14%, 15%, 49%, 50%, 99%, 100% {
+                transform: translate(0);
+            }
+            15%, 49% {
+                transform: translate(-2px, 0);
+            }
+        }
+
+        @keyframes glitch-2 {
+            0%, 20%, 21%, 62%, 63%, 99%, 100% {
+                transform: translate(0);
+            }
+            21%, 62% {
+                transform: translate(2px, 0);
+            }
+        }
+
+        .gradient-text {
+            background: linear-gradient(45deg, #e63946, #ff6b7a, #e63946);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 0 30px rgba(230, 57, 70, 0.5);
+            animation: glow-pulse 3s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow-pulse {
+            from {
+                filter: drop-shadow(0 0 5px rgba(230, 57, 70, 0.5));
+            }
+            to {
+                filter: drop-shadow(0 0 15px rgba(230, 57, 70, 0.8));
+            }
+        }
+
+        .server-status-indicator {
+            animation: pulse-glow 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse-glow {
+            0%, 100% {
+                box-shadow: 0 0 5px rgba(34, 197, 94, 0.5);
+            }
+            50% {
+                box-shadow: 0 0 20px rgba(34, 197, 94, 0.8), 0 0 30px rgba(34, 197, 94, 0.3);
+            }
+        }
+
+        /* Layout styles */
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+
+        .grid {
+            display: grid;
+            gap: 1.5rem;
+        }
+
+        .grid-cols-2 {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .grid-cols-4 {
+            grid-template-columns: repeat(4, 1fr);
+        }
+
+        .flex {
+            display: flex;
+        }
+
+        .flex-col {
+            flex-direction: column;
+        }
+
+        .items-center {
+            align-items: center;
+        }
+
+        .justify-center {
+            justify-content: center;
+        }
+
+        .justify-between {
+            justify-content: space-between;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .space-x-2 > * + * {
+            margin-left: 0.5rem;
+        }
+
+        .space-x-4 > * + * {
+            margin-left: 1rem;
+        }
+
+        .space-x-6 > * + * {
+            margin-left: 1.5rem;
+        }
+
+        .space-y-2 > * + * {
+            margin-top: 0.5rem;
+        }
+
+        .space-y-3 > * + * {
+            margin-top: 0.75rem;
+        }
+
+        .gap-4 {
+            gap: 1rem;
+        }
+
+        .gap-6 {
+            gap: 1.5rem;
+        }
+
+        .gap-8 {
+            gap: 2rem;
+        }
+
+        /* Typography */
+        .text-sm {
+            font-size: 0.875rem;
+        }
+
+        .text-lg {
+            font-size: 1.125rem;
+        }
+
+        .text-xl {
+            font-size: 1.25rem;
+        }
+
+        .text-2xl {
+            font-size: 1.5rem;
+        }
+
+        .text-3xl {
+            font-size: 1.875rem;
+        }
+
+        .text-4xl {
+            font-size: 2.25rem;
+        }
+
+        .text-5xl {
+            font-size: 3rem;
+        }
+
+        .text-6xl {
+            font-size: 3.75rem;
+        }
+
+        .text-7xl {
+            font-size: 4.5rem;
+        }
+
+        .font-medium {
+            font-weight: 500;
+        }
+
+        .font-semibold {
+            font-weight: 600;
+        }
+
+        .font-bold {
+            font-weight: 700;
+        }
+
+        .font-black {
+            font-weight: 900;
+        }
+
+        /* Colors */
+        .text-primary {
+            color: hsl(358 84% 60%);
+        }
+
+        .text-muted-foreground {
+            color: var(--muted-foreground);
+        }
+
+        .text-foreground {
+            color: var(--foreground);
+        }
+
+        .bg-primary {
+            background-color: hsl(358 84% 60%);
+        }
+
+        .bg-green-500 {
+            background-color: rgb(34 197 94);
+        }
+
+        .bg-card {
+            background-color: var(--card);
+        }
+
+        .border-border {
+            border-color: var(--border);
+        }
+
+        .border-t {
+            border-top: 1px solid var(--border);
+        }
+
+        /* Spacing */
+        .p-4 {
+            padding: 1rem;
+        }
+
+        .p-6 {
+            padding: 1.5rem;
+        }
+
+        .p-8 {
+            padding: 2rem;
+        }
+
+        .p-12 {
+            padding: 3rem;
+        }
+
+        .px-4 {
+            padding-left: 1rem;
+            padding-right: 1rem;
+        }
+
+        .px-8 {
+            padding-left: 2rem;
+            padding-right: 2rem;
+        }
+
+        .py-4 {
+            padding-top: 1rem;
+            padding-bottom: 1rem;
+        }
+
+        .py-8 {
+            padding-top: 2rem;
+            padding-bottom: 2rem;
+        }
+
+        .py-12 {
+            padding-top: 3rem;
+            padding-bottom: 3rem;
+        }
+
+        .py-20 {
+            padding-top: 5rem;
+            padding-bottom: 5rem;
+        }
+
+        .mb-1 {
+            margin-bottom: 0.25rem;
+        }
+
+        .mb-2 {
+            margin-bottom: 0.5rem;
+        }
+
+        .mb-4 {
+            margin-bottom: 1rem;
+        }
+
+        .mb-6 {
+            margin-bottom: 1.5rem;
+        }
+
+        .mb-8 {
+            margin-bottom: 2rem;
+        }
+
+        .mb-12 {
+            margin-bottom: 3rem;
+        }
+
+        .mb-16 {
+            margin-bottom: 4rem;
+        }
+
+        .mr-2 {
+            margin-right: 0.5rem;
+        }
+
+        .mr-3 {
+            margin-right: 0.75rem;
+        }
+
+        .ml-2 {
+            margin-left: 0.5rem;
+        }
+
+        .mx-auto {
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .pt-8 {
+            padding-top: 2rem;
+        }
+
+        /* Sizes */
+        .w-2 {
+            width: 0.5rem;
+        }
+
+        .w-3 {
+            width: 0.75rem;
+        }
+
+        .w-8 {
+            width: 2rem;
+        }
+
+        .w-10 {
+            width: 2.5rem;
+        }
+
+        .w-16 {
+            width: 4rem;
+        }
+
+        .h-2 {
+            height: 0.5rem;
+        }
+
+        .h-3 {
+            height: 0.75rem;
+        }
+
+        .h-5 {
+            width: 1.25rem;
+            height: 1.25rem;
+        }
+
+        .h-8 {
+            height: 2rem;
+        }
+
+        .h-10 {
+            height: 2.5rem;
+        }
+
+        .h-16 {
+            height: 4rem;
+        }
+
+        .max-w-3xl {
+            max-width: 48rem;
+        }
+
+        .max-w-4xl {
+            max-width: 56rem;
+        }
+
+        .max-w-7xl {
+            max-width: 80rem;
+        }
+
+        /* Border radius */
+        .rounded-full {
+            border-radius: 9999px;
+        }
+
+        .rounded-lg {
+            border-radius: 0.5rem;
+        }
+
+        .rounded-xl {
+            border-radius: 0.75rem;
+        }
+
+        .rounded-2xl {
+            border-radius: 1rem;
+        }
+
+        /* Responsive */
+        @media (min-width: 768px) {
+            .md\\:grid-cols-2 {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .md\\:grid-cols-3 {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            .md\\:grid-cols-4 {
+                grid-template-columns: repeat(4, 1fr);
+            }
+            .md\\:text-3xl {
+                font-size: 1.875rem;
+            }
+            .md\\:text-4xl {
+                font-size: 2.25rem;
+            }
+            .md\\:text-5xl {
+                font-size: 3rem;
+            }
+            .md\\:text-6xl {
+                font-size: 3.75rem;
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .lg\\:grid-cols-4 {
+                grid-template-columns: repeat(4, 1fr);
+            }
+            .lg\\:text-4xl {
+                font-size: 2.25rem;
+            }
+            .lg\\:text-7xl {
+                font-size: 4.5rem;
+            }
+            .lg\\:py-32 {
+                padding-top: 8rem;
+                padding-bottom: 8rem;
+            }
+        }
+
+        /* Utility */
+        .relative {
+            position: relative;
+        }
+
+        .absolute {
+            position: absolute;
+        }
+
+        .inset-0 {
+            top: 0;
+            right: 0;
+            bottom: 0;
+            left: 0;
+        }
+
+        .overflow-hidden {
+            overflow: hidden;
+        }
+
+        .cursor-pointer {
+            cursor: pointer;
+        }
+
+        .transition-colors {
+            transition: color 0.15s ease-in-out;
+        }
+
+        .leading-relaxed {
+            line-height: 1.625;
+        }
+
+        .bg-opacity-30 {
+            background-color: rgba(26, 26, 26, 0.3);
+        }
+
+        /* Navigation styles */
+        nav {
+            background-color: rgba(26, 26, 26, 0.8);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+
+        nav .container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 4rem;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .logo {
+            width: 2.5rem;
+            height: 2.5rem;
+            background-color: hsl(358 84% 60%);
+            border-radius: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-gaming);
+            font-weight: bold;
+            color: var(--primary-foreground);
+            box-shadow: 0 0 20px rgba(230, 57, 70, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(230, 57, 70, 0.2);
+        }
+
+        .nav-links {
+            display: none;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .nav-links a {
+            color: var(--foreground);
+            text-decoration: none;
+            transition: color 0.15s ease-in-out;
+        }
+
+        .nav-links a:hover {
+            color: hsl(358 84% 60%);
+        }
+
+        @media (min-width: 768px) {
+            .nav-links {
+                display: flex;
+            }
+        }
+
+        /* Hero section gradient */
+        .hero-gradient {
+            background: linear-gradient(90deg, rgba(230, 57, 70, 0.1), transparent, rgba(230, 57, 70, 0.1));
+        }
+
+        /* Feature icons */
+        .feature-icon-container {
+            background-color: rgba(230, 57, 70, 0.1);
+            width: 4rem;
+            height: 4rem;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+        }
+
+        .icon {
+            width: 2rem;
+            height: 2rem;
+            color: hsl(358 84% 60%);
+        }
+
+        .small-icon {
+            width: 1.25rem;
+            height: 1.25rem;
+            color: hsl(358 84% 60%);
+        }
+
+        .list-item {
+            display: flex;
+            align-items: center;
+        }
+
+        .copy-icon {
+            margin-left: 0.5rem;
+            width: 1rem;
+            height: 1rem;
+        }
+
+        .external-icon {
+            margin-right: 0.5rem;
+            width: 1.25rem;
+            height: 1.25rem;
+        }
+    </style>
+</head>
+<body class="minecraft-bg">
+    <!-- Floating particles background -->
+    <div class="particles">
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+    </div>
+    <!-- Navigation -->
+    <nav>
+        <div class="container">
+            <div class="logo-container">
+                <div class="logo">CN</div>
+                <span class="font-minecraft font-bold text-xl gradient-text">Crash Network</span>
+            </div>
+            
+            <div class="nav-links">
+                <a href="#">Home</a>
+                <a href="#rules">Rules</a>
+                <a href="#">Vote</a>
+                <a href="#">Store<span class="soon-badge">SOON</span></a>
+                <a href="#">Staff<span class="soon-badge">SOON</span></a>
+            </div>
+
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="relative py-20 lg:py-32 overflow-hidden">
+        <div class="absolute inset-0 hero-gradient"></div>
+        <div class="container relative">
+            <div class="text-center">
+                <div class="flex items-center justify-center mb-6 fade-in">
+                    <div class="bg-green-500 w-3 h-3 rounded-full mr-2 server-status-indicator"></div>
+                    <span class="text-muted-foreground text-sm font-medium">Server Online</span>
+                </div>
+                
+                <h1 class="font-minecraft text-4xl md:text-6xl lg:text-7xl font-black mb-6 fade-in">
+                    Welcome to <span class="gradient-text pulse-text">Crash Network!</span>
+                </h1>
+                
+                <h2 class="font-minecraft text-2xl md:text-3xl lg:text-4xl font-bold mb-8 text-muted-foreground fade-in">
+                    <span class="text-primary typewriter">LifeSteal Mode: Survive, Fight, Steal Life!</span>
+                </h2>
+                
+                <div class="flex flex-col md:flex-row items-center justify-center gap-4 mb-12 fade-in">
+                    <div class="minecraft-card rotating-glow rounded-lg p-4 cursor-pointer" onclick="copyServerIP()">
+                        <div class="text-sm text-muted-foreground mb-1">Server IP</div>
+                        <div class="font-minecraft text-lg font-bold text-primary flex items-center">
+                            play.CrashNet.Fun
+                            <svg class="copy-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                            </svg>
+                        </div>
+                    </div>
+                    
+                    <div class="minecraft-card rotating-glow rounded-lg p-4">
+                        <div class="text-sm text-muted-foreground mb-1">Version</div>
+                        <div class="font-minecraft text-lg font-bold">1.20.x</div>
+                    </div>
+                </div>
+                
+                <div class="flex flex-col md:flex-row items-center justify-center gap-4 fade-in">
+                    <a href="https://discord.gg/waQGvErYqG" target="_blank" rel="noopener noreferrer" class="minecraft-button shake">
+                        <svg class="external-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                            <polyline points="15,3 21,3 21,9"></polyline>
+                            <line x1="10" y1="14" x2="21" y2="3"></line>
+                        </svg>
+                        Join Our Discord
+                    </a>
+                    <a href="#" class="minecraft-button shake pulse-text">Play Now</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- LifeSteal Features -->
+    <section class="py-20 bg-opacity-30">
+        <div class="container">
+            <div class="text-center mb-16">
+                <h2 class="font-minecraft text-3xl md:text-4xl font-bold mb-4">
+                    🔥 <span class="gradient-text">LifeSteal Mode</span>
+                </h2>
+                <p class="text-xl text-muted-foreground max-w-3xl mx-auto">
+                    Experience the ultimate hardcore Minecraft survival where every battle matters and death has consequences.
+                </p>
+            </div>
+            
+            <div class="grid md:grid-cols-2 gap-8 mb-16">
+                <div class="minecraft-card rounded-xl p-8">
+                    <h3 class="font-minecraft text-2xl font-bold mb-4 text-primary">What is LifeSteal?</h3>
+                    <p class="text-muted-foreground leading-relaxed">
+                        LifeSteal is a hardcore Minecraft mode where your health is your strength. Every time you defeat an opponent, you steal a part of their health, increasing your own. The stronger you get, the more deadly you become! But be careful, someone may be looking to steal your life next!
+                    </p>
+                </div>
+                
+                <div class="minecraft-card rounded-xl p-8">
+                    <h3 class="font-minecraft text-2xl font-bold mb-4 text-primary">Key Features:</h3>
+                    <ul class="space-y-3 text-muted-foreground">
+                        <li class="list-item">
+                            <svg class="small-icon mr-3" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z" clip-rule="evenodd"></path>
+                            </svg>
+                            Steal health from your enemies with each kill.
+                        </li>
+                        <li class="list-item">
+                            <svg class="small-icon mr-3" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M13 6a3 3 0 11-6 0 3 3 0 016 0zM18 8a2 2 0 11-4 0 2 2 0 014 0zM14 15a4 4 0 00-8 0v3h8v-3z"></path>
+                            </svg>
+                            Form alliances, but always watch your back.
+                        </li>
+                        <li class="list-item">
+                            <svg class="small-icon mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <polyline points="22,7 13.5,15.5 8.5,10.5 2,17"></polyline>
+                                <polyline points="16,7 22,7 22,13"></polyline>
+                            </svg>
+                            Level up, gather resources, and become unstoppable.
+                        </li>
+                        <li class="list-item">
+                            <svg class="small-icon mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"></path>
+                                <path d="M8 12h8M12 8v8"></path>
+                            </svg>
+                            One life to live—make it count!
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Why Choose Us -->
+    <section class="py-20">
+        <div class="container">
+            <div class="text-center mb-16">
+                <h2 class="font-minecraft text-3xl md:text-4xl font-bold mb-4">
+                    🚀 Why <span class="gradient-text">Crash Network</span>?
+                </h2>
+                <p class="text-xl text-muted-foreground">
+                    Experience the best LifeSteal gameplay with our unique features and community.
+                </p>
+            </div>
+            
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="minecraft-card rounded-xl p-6 text-center">
+                    <div class="feature-icon-container">
+                        <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <circle cx="12" cy="12" r="3"></circle>
+                            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                        </svg>
+                    </div>
+                    <h3 class="font-minecraft text-lg font-bold mb-2">Custom LifeSteal plugin</h3>
+                    <p class="text-sm text-muted-foreground">unique gameplay you can't find anywhere else!</p>
+                </div>
+
+                <div class="minecraft-card rounded-xl p-6 text-center">
+                    <div class="feature-icon-container">
+                        <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <polygon points="13,2 3,14 12,14 11,22 21,10 12,10 13,2"></polygon>
+                        </svg>
+                    </div>
+                    <h3 class="font-minecraft text-lg font-bold mb-2">Lag-free, optimized experience</h3>
+                    <p class="text-sm text-muted-foreground">for intense PvP action.</p>
+                </div>
+
+                <div class="minecraft-card rounded-xl p-6 text-center">
+                    <div class="feature-icon-container">
+                        <svg class="icon" fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M13 6a3 3 0 11-6 0 3 3 0 016 0zM18 8a2 2 0 11-4 0 2 2 0 014 0zM14 15a4 4 0 00-8 0v3h8v-3z"></path>
+                        </svg>
+                    </div>
+                    <h3 class="font-minecraft text-lg font-bold mb-2">Active community of players</h3>
+                    <p class="text-sm text-muted-foreground">who love a good fight.</p>
+                </div>
+
+                <div class="minecraft-card rounded-xl p-6 text-center">
+                    <div class="feature-icon-container">
+                        <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <polyline points="1,4 1,10 7,10"></polyline>
+                            <polyline points="23,20 23,14 17,14"></polyline>
+                            <path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 0 1 3.51 15"></path>
+                        </svg>
+                    </div>
+                    <h3 class="font-minecraft text-lg font-bold mb-2">Frequent updates</h3>
+                    <p class="text-sm text-muted-foreground">to keep the game fresh and challenging!</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Rules Section -->
+    <section id="rules" class="py-20 bg-opacity-30">
+        <div class="container">
+            <div class="text-center mb-16">
+                <h2 class="font-gaming text-3xl md:text-4xl font-bold mb-4">
+                    📜 Server <span class="gradient-text">Rules</span>
+                </h2>
+                <p class="text-xl text-muted-foreground max-w-3xl mx-auto">
+                    Follow these rules to ensure a fair and enjoyable experience for everyone on Crash Network.
+                </p>
+            </div>
+            
+            <div class="max-w-4xl mx-auto">
+                <div class="rule-item">
+                    <h3 class="font-minecraft text-primary mb-2">🚫 No Hacked Clients</h3>
+                    <p class="text-muted-foreground">No hacked clients, macros, or unfair mods.</p>
+                </div>
+                
+                <div class="rule-item fade-in">
+                    <h3 class="font-minecraft text-primary mb-2">⚠️ No Duplicating</h3>
+                    <p class="text-muted-foreground">Duplicating is strictly prohibited.</p>
+                </div>
+                
+                <div class="rule-item fade-in">
+                    <h3 class="font-minecraft text-primary mb-2">💰 No IRL Trading</h3>
+                    <p class="text-muted-foreground">No IRL trading.</p>
+                </div>
+                
+                <div class="rule-item fade-in">
+                    <h3 class="font-minecraft text-primary mb-2">🐛 No Bug Exploiting</h3>
+                    <p class="text-muted-foreground">Exploiting bugs or glitches is strictly prohibited.</p>
+                </div>
+                
+                <div class="rule-item fade-in">
+                    <h3 class="font-minecraft text-primary mb-2">🎭 Scams Allowed</h3>
+                    <p class="text-muted-foreground">Scams are allowed involving In-game currency.</p>
+                </div>
+                
+                <div class="rule-item fade-in">
+                    <h3 class="font-minecraft text-primary mb-2">🤖 No Automation</h3>
+                    <p class="text-muted-foreground">No macroing or scripting.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Discord CTA -->
+    <section class="py-20">
+        <div class="max-w-4xl mx-auto px-4 text-center">
+            <div class="minecraft-card rounded-2xl p-12">
+                <svg class="mx-auto h-16 w-16 text-primary mb-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                </svg>
+                <h2 class="font-minecraft text-3xl md:text-4xl font-bold mb-4">
+                    Join Our <span class="gradient-text">Community</span>
+                </h2>
+                <p class="text-xl text-muted-foreground mb-8 max-w-2xl mx-auto">
+                    Connect with other players, get updates, and participate in events. Our Discord community is always active and ready to help!
+                </p>
+                <div class="flex flex-col md:flex-row items-center justify-center gap-4">
+                    <a href="https://discord.gg/waQGvErYqG" target="_blank" rel="noopener noreferrer" class="minecraft-button">
+                        <svg class="external-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                            <polyline points="15,3 21,3 21,9"></polyline>
+                            <line x1="10" y1="14" x2="21" y2="3"></line>
+                        </svg>
+                        Join Discord Server
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-card border-t py-12">
+        <div class="container">
+            <div class="grid md:grid-cols-4 gap-8 mb-8">
+                <div>
+                    <div class="flex items-center space-x-2 mb-4">
+                        <div class="logo">CN</div>
+                        <span class="font-minecraft font-bold text-xl gradient-text">Crash Network</span>
+                    </div>
+                    <p class="text-muted-foreground text-sm">
+                        The ultimate LifeSteal Minecraft experience. Join thousands of players in epic battles.
+                    </p>
+                </div>
+                
+                <div>
+                    <h3 class="font-gaming font-bold mb-4">Quick Links</h3>
+                    <ul class="space-y-2 text-sm text-muted-foreground">
+                        <li><a href="#" class="hover:text-primary transition-colors">Home</a></li>
+                        <li><a href="#rules" class="hover:text-primary transition-colors">Rules</a></li>
+                        <li><a href="#" class="hover:text-primary transition-colors">Vote</a></li>
+                        <li><a href="#" class="hover:text-primary transition-colors">Store <span class="soon-badge">SOON</span></a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h3 class="font-gaming font-bold mb-4">Community</h3>
+                    <ul class="space-y-2 text-sm text-muted-foreground">
+                        <li><a href="https://discord.gg/waQGvErYqG" class="hover:text-primary transition-colors">Discord</a></li>
+                        <li><a href="#" class="hover:text-primary transition-colors">Forums <span class="soon-badge">SOON</span></a></li>
+                        <li><a href="#" class="hover:text-primary transition-colors">Staff <span class="soon-badge">SOON</span></a></li>
+                        <li><a href="#" class="hover:text-primary transition-colors">Apply <span class="soon-badge">SOON</span></a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h3 class="font-gaming font-bold mb-4">Server Info</h3>
+                    <div class="space-y-2 text-sm">
+                        <div class="text-muted-foreground">
+                            IP: <span class="text-primary font-minecraft">play.CrashNet.Fun</span>
+                        </div>
+                        <div class="text-muted-foreground">
+                            Version: <span class="text-foreground">1.20.x</span>
+                        </div>
+                        <div class="flex items-center text-muted-foreground">
+                            <div class="bg-green-500 w-2 h-2 rounded-full mr-2 server-status-indicator"></div>
+                            <span>Online</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="border-t border-border pt-8 text-center text-sm text-muted-foreground">
+                <p>&copy; 2025 Crash Network. All rights reserved. Join us at <a href="https://play.CrashNet.Fun" class="text-primary hover:text-primary transition-colors">play.CrashNet.Fun</a></p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        function copyServerIP() {
+            navigator.clipboard.writeText('play.CrashNet.Fun').then(function() {
+                alert('Server IP copied to clipboard!');
+            }, function(err) {
+                console.error('Could not copy text: ', err);
+            });
+        }
+
+        // Optimized Intersection Observer for scroll animations
+        const observerOptions = {
+            threshold: [0.1, 0.3],
+            rootMargin: '0px 0px -30px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            // Use requestAnimationFrame for better performance
+            requestAnimationFrame(() => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting && entry.intersectionRatio >= 0.1) {
+                        entry.target.classList.add('visible');
+                        // Stop observing once visible for better performance
+                        observer.unobserve(entry.target);
+                    }
+                });
+            });
+        }, observerOptions);
+
+        // Optimize element selection and observation
+        document.addEventListener('DOMContentLoaded', () => {
+            // Use more efficient selectors
+            const animatedElements = document.querySelectorAll('[class*="fade-in"], [class*="slide-in"]');
+            
+            // Batch DOM operations
+            const fragment = document.createDocumentFragment();
+            
+            animatedElements.forEach((el, index) => {
+                observer.observe(el);
+                
+                // Apply staggered delays more efficiently
+                if (el.classList.contains('rule-item')) {
+                    el.style.transitionDelay = `${(index % 6) * 0.1}s`;
+                } else if (el.closest('.grid')) {
+                    el.style.transitionDelay = `${(index % 4) * 0.15}s`;
+                }
+            });
+        });
+
+        // Optimized particle system
+        document.addEventListener('DOMContentLoaded', () => {
+            const particles = document.querySelectorAll('.particle');
+            const colors = [
+                'rgba(230, 57, 70, 0.35)',
+                'rgba(255, 107, 122, 0.25)',
+                'rgba(230, 57, 70, 0.45)',
+                'rgba(255, 255, 255, 0.15)',
+                'rgba(255, 87, 87, 0.3)'
+            ];
+            
+            // Batch style updates for better performance
+            const styleUpdates = [];
+            
+            particles.forEach((particle, index) => {
+                const colorIndex = index % colors.length;
+                const duration = 4 + (index % 3); // More predictable but still varied
+                const delay = (index * 0.3) % 2; // Staggered start times
+                
+                styleUpdates.push(() => {
+                    particle.style.cssText += `
+                        background: ${colors[colorIndex]};
+                        animation-duration: ${duration}s;
+                        animation-delay: ${delay}s;
+                        box-shadow: 0 0 ${4 + (index % 3)}px ${colors[colorIndex]};
+                    `;
+                });
+            });
+            
+            // Apply all style updates in a single animation frame
+            requestAnimationFrame(() => {
+                styleUpdates.forEach(update => update());
+            });
+        });
+
+        // Optimized button click effects
+        document.addEventListener('DOMContentLoaded', () => {
+            // Use event delegation for better performance
+            document.addEventListener('click', (e) => {
+                const button = e.target.closest('.minecraft-button');
+                if (!button) return;
+                
+                // Throttle ripple creation to prevent spam
+                if (button.hasAttribute('data-rippling')) return;
+                button.setAttribute('data-rippling', 'true');
+                
+                // Create optimized ripple effect
+                const ripple = document.createElement('span');
+                const rect = button.getBoundingClientRect();
+                const size = Math.max(rect.width, rect.height) * 1.5;
+                const x = e.clientX - rect.left - size / 2;
+                const y = e.clientY - rect.top - size / 2;
+                
+                ripple.className = 'ripple-effect';
+                ripple.style.cssText = `
+                    position: absolute;
+                    left: ${x}px;
+                    top: ${y}px;
+                    width: ${size}px;
+                    height: ${size}px;
+                    border-radius: 50%;
+                    background: radial-gradient(circle, rgba(255, 255, 255, 0.4) 0%, transparent 70%);
+                    transform: scale(0);
+                    animation: ripple 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+                    pointer-events: none;
+                    will-change: transform;
+                `;
+                
+                // Ensure button is positioned for ripple
+                if (getComputedStyle(button).position === 'static') {
+                    button.style.position = 'relative';
+                }
+                button.style.overflow = 'hidden';
+                button.appendChild(ripple);
+                
+                // Cleanup with optimized timing
+                setTimeout(() => {
+                    ripple?.remove();
+                    button.removeAttribute('data-rippling');
+                }, 500);
+            });
+        });
+    </script>
+    
+    <style>
+        @keyframes ripple {
+            0% {
+                transform: scale(0);
+                opacity: 1;
+            }
+            100% {
+                transform: scale(1);
+                opacity: 0;
+            }
+        }
+        
+        /* Performance optimizations */
+        * {
+            box-sizing: border-box;
+        }
+        
+        .ripple-effect {
+            transform: translateZ(0); /* Force GPU acceleration */
+        }
+        
+        /* Reduce motion for accessibility */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+            
+            .particles {
+                display: none;
+            }
+        }
+    </style>
+</body>
+</html>
